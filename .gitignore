@@ -112,3 +112,15 @@ InitTestScene*.unity*
 
 # Auto-generated cache in Assets folder
 /[Aa]ssets/[Ss]ceneDependencyCache*
+
+# Python & Part B AI Engine temporary/redundant artifacts
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+~$*
+dataset_frames/
+portguard_yolo_dataset.zip
+job_*_annotations_*
+Video/*.mp4
+

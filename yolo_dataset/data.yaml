@@ -1,0 +1,26 @@
+path: /content/yolo_dataset
+train: images/train
+val: images/val
+
+names:
+  0: container_dry_20ft
+  1: container_dry_40ft
+  2: container_dry_45ft
+  3: container_reefer_20ft
+  4: container_reefer_40ft
+  5: container_reefer_45ft
+  6: container_tank_20ft
+  7: container_tank_40ft
+  8: container_tank_45ft
+  9: dent
+  10: hole
+  11: rust
+  12: imo_class_1
+  13: imo_class_2
+  14: imo_class_3
+  15: imo_class_4
+  16: imo_class_5
+  17: imo_class_6
+  18: imo_class_7
+  19: imo_class_8
+  20: imo_class_9

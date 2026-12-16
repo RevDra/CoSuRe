@@ -1,0 +1,5 @@
+opencv-python>=4.10.0
+numpy>=1.26.0
+onnxruntime>=1.19.0
+# Optional (chỉ cần khi chạy train/export bằng PyTorch):
+# ultralytics>=8.4.0
