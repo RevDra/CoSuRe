@@ -52,7 +52,67 @@ Hai lệnh sau đọc mã tại ba mốc có chữ rõ và ghép với kết qu�
 | `results/ocr_results.json` | Mỗi clip có một mục trong `sources`. Mỗi mã có chữ số kiểm tra đọc được và chữ số tính lại. `best_evidence` lưu số khung tính từ 0, thời điểm tính bằng giây, độ tin cậy và vùng chữ `[x1, y1, x2, y2]` theo pixel trên ảnh gốc. |
 | `results/ocr_part_b.json` | Giữ dữ liệu OCR và bổ sung `part_b.by_code`. Mỗi lần ghép ghi tên clip, số khung, mặt container, nhãn, tỷ lệ và mức độ hư hại của phần B. `part_b.unmatched` ghi các quan sát chưa khớp cùng lý do. |
 
-Bản app Qt đã tích hợp đọc `ocr_part_b.json` qua nút **Nhập kết quả**. Mã tích hợp ở phía app cần được ghép vào nhánh app cùng người phụ trách. Thư mục `part_d` cung cấp phần xử lý và định dạng bàn giao để hai bên tích hợp.
+## Tích hợp vào app
+
+Sau khi chạy hai script, app cần đọc `results/ocr_part_b.json` từ nút nhập file hoặc một đường dẫn do người dùng chọn. File `ocr_results.json` cũng đọc được nếu chỉ cần hiện mã OCR.
+
+1. Kiểm tra `schema_version` bằng `1` và `sources` là một mảng.
+2. Lấy các mã từ `sources[].candidates[]`. Dùng nguyên chuỗi `container_code` làm khóa ghép, ví dụ `MAEU7392045`. Chỉ thêm dấu gạch khi hiển thị nếu cần. Trường `sources[].container_code` có thể là `null` khi clip có nhiều mã.
+3. Tra `part_b.by_code[container_code]` để lấy danh sách quan sát hư hại. Nếu danh sách rỗng, giao diện có thể hiện **Chưa đánh giá**. Hai cờ `check_digit_valid` và `equipment_category_valid` cho biết mã có cần cảnh báo hay không.
+4. Đưa từng dòng vào bảng. Mỗi quan sát có `face`, `damage_types`, `damage_ratio_pct`, `severity`, `source` và `frame_index` để hiển thị hoặc truy lại khung. Ví dụ `damage_ratio_pct: 7.406` hiển thị thành `7,406%`. Các mức `LOW`, `MEDIUM`, `CRITICAL` tương ứng Nhẹ, Trung bình, Nghiêm trọng.
+
+### Ví dụ đọc báo cáo bằng Qt 6
+
+Hàm dưới đây trả về một dòng cho mỗi mã quan sát được. Trong sự kiện bấm **Nhập kết quả**, truyền đường dẫn người dùng chọn vào `readPartD()`, rồi đưa `code`, `valid` và `damage` vào bảng. Khi nhận lỗi đọc file, hiển thị thông báo và giữ bảng đang có.
+
+```cpp
+#include <QFile>
+#include <QJsonArray>
+#include <QJsonDocument>
+#include <QJsonObject>
+#include <QList>
+#include <QMap>
+#include <QString>
+#include <stdexcept>
+
+struct PartDRow {
+    QString code;
+    bool valid;
+    QJsonArray damage;
+};
+
+QList<PartDRow> readPartD(const QString &path) {
+    QFile file(path);
+    if (!file.open(QIODevice::ReadOnly))
+        throw std::runtime_error("Could not open Part D report.");
+
+    QJsonParseError error;
+    const auto report = QJsonDocument::fromJson(file.readAll(), &error).object();
+    if (error.error != QJsonParseError::NoError ||
+        report.value("schema_version").toInt() != 1 ||
+        !report.value("sources").isArray())
+        throw std::runtime_error("Unsupported Part D report.");
+
+    const auto byCode = report.value("part_b").toObject().value("by_code").toObject();
+    QMap<QString, PartDRow> rows;
+    for (const auto &source : report.value("sources").toArray()) {
+        for (const auto &entry : source.toObject().value("candidates").toArray()) {
+            const auto candidate = entry.toObject();
+            const auto code = candidate.value("container_code").toString();
+            if (code.isEmpty())
+                continue;
+            const bool valid = candidate.value("check_digit_valid").toBool() &&
+                               candidate.value("equipment_category_valid").toBool();
+            rows.insert(code, PartDRow{code, valid, byCode.value(code).toArray()});
+        }
+    }
+    return rows.values();
+}
+```
+
+Với báo cáo demo, dòng `MAEU7392045` có `valid = true` và một quan sát trên vách trái gồm `dent` (móp), `rust` (rỉ sét) và tỷ lệ `7.406`. Dòng `MSCX1234565` vẫn có trong bảng với `valid = false`, dù chữ số kiểm tra khớp.
+
+Ví dụ Qt nhóm đã chạy nằm trong bản app đã sửa riêng. Đoạn trên dùng được để thêm chức năng nhập báo cáo vào nhánh app của nhóm. Mỗi dòng đại diện cho một mã đã quan sát; nhiều lượt xe có cùng mã vẫn cần một ID lượt riêng.
 
 ## Phạm vi demo
 

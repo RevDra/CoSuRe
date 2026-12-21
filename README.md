@@ -10,6 +10,8 @@ Phần D đọc mã container từ video, kiểm tra mã theo ISO 6346 và ghép
 
 [Xem lệnh cài đặt, cách tải JSONL và kết quả mẫu đã kiểm thử](part_d/README.md)
 
+[Xem cách đọc báo cáo trong app Qt](part_d/README.md#tích-hợp-vào-app)
+
 ## Thành phần bàn giao
 
 | Tệp | Vai trò |
