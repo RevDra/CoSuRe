@@ -126,9 +126,13 @@ Video/*.mp4
 NewVideo/
 public_yolo_dataset/
 v10_yolo_dataset/
+v10_det_dataset/
 da_yolo_dataset/
+stage1_seg_dataset/
+stage2_cls_dataset/
 models/yolo26n_seg_public/
 models/yolo26n_seg_v10/
 models/yolo26s_seg_v10/
+models/yolo26n_det_v10/
 
 

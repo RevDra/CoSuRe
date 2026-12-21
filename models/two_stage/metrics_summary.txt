@@ -1,0 +1,8 @@
+=== TWO-STAGE PORTGUARD AI METRICS (100% PUBLIC DATASET 70/20/10) ===
+STAGE 1 (YOLO26n-seg | 1-class damage)
+  VAL  | Box mAP50=0.3442 | Box mAP50-95=0.1506 | Mask mAP50=0.3296 | Mask mAP50-95=0.1435
+  TEST | Box mAP50=0.3621 | Box mAP50-95=0.1570 | Mask mAP50=0.3528 | Mask mAP50-95=0.1473
+
+STAGE 2 (YOLO26n-cls | 3-class dent/hole/rust)
+  VAL  | Top1 Accuracy=0.8912
+  TEST | Top1 Accuracy=0.8592

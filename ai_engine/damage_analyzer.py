@@ -78,9 +78,13 @@ def analyze_frame_detections(
     frame_index: int,
     timestamp_iso: str,
     latency_ms: float,
+    fallback_roi_box: Tuple[int, int, int, int] = None,
 ) -> Dict[str, Any]:
     """
     Tổng hợp toàn bộ phân tích Phần B cho 1 khung hình -> trả về dict chuẩn JSON bàn giao cho Đạt.
+    Hỗ trợ cả:
+    - Chế độ 1 tầng (có khung container riêng).
+    - Chế độ Two-Stage Public (chỉ phát hiện vết lỗi dent/hole/rust -> tự dùng vùng ROI làm bề mặt tham chiếu).
     """
     face = CAMERA_FACES.get(camera_id, {"face": "unknown"})["face"]
 
@@ -92,6 +96,73 @@ def analyze_frame_detections(
     containers.sort(key=lambda c: c.mask_area_px, reverse=True)
 
     container_records: List[Dict[str, Any]] = []
+
+    # Chế độ Two-Stage Public: có vết lỗi nhưng model Public không có lớp khung container riêng
+    if not containers and damages and fallback_roi_box is not None:
+        rx1, ry1, rx2, ry2 = fallback_roi_box
+        # Ước lượng diện tích bề mặt container chiếm ~50% khung ROI camera
+        s_container = max(1, int((rx2 - rx1) * (ry2 - ry1) * 0.5))
+        c_damages: List[Dict[str, Any]] = []
+        total_damage_ratio_pct = 0.0
+        weighted_score_pct = 0.0
+        max_hole_ratio_pct = 0.0
+
+        for d in damages:
+            if _overlap_ratio_of_small_in_large(d.bbox, fallback_roi_box) < 0.3:
+                continue
+            s_damage = max(1, d.mask_area_px)
+            ratio_pct = (s_damage / float(s_container)) * 100.0
+            weight = DAMAGE_WEIGHTS.get(d.class_name, 1.0)
+            weighted_pct = ratio_pct * weight
+            zone = _determine_zone(d.bbox, fallback_roi_box, camera_id)
+
+            total_damage_ratio_pct += ratio_pct
+            weighted_score_pct += weighted_pct
+            if d.class_name == "hole":
+                max_hole_ratio_pct = max(max_hole_ratio_pct, ratio_pct)
+
+            c_damages.append(
+                {
+                    "type": d.class_name,
+                    "confidence": d.confidence,
+                    "bbox": list(d.bbox),
+                    "area_px": s_damage,
+                    "damage_ratio_pct": round(ratio_pct, 3),
+                    "weight": weight,
+                    "weighted_score_pct": round(weighted_pct, 3),
+                    "face": face,
+                    "zone": zone,
+                }
+            )
+
+        if c_damages:
+            severity = _classify_severity(weighted_score_pct, max_hole_ratio_pct)
+            container_records.append(
+                {
+                    "container_local_idx": 0,
+                    "class_name": "container_from_ocr",
+                    "category": "from_ocr",
+                    "size": "from_ocr",
+                    "confidence": round(max(d["confidence"] for d in c_damages), 4),
+                    "bbox": list(fallback_roi_box),
+                    "surface_area_px": s_container,
+                    "face": face,
+                    "total_damage_ratio_pct": round(total_damage_ratio_pct, 3),
+                    "weighted_damage_score_pct": round(weighted_score_pct, 3),
+                    "severity": severity,
+                    "damages": c_damages,
+                }
+            )
+
+        return {
+            "camera_id": camera_id,
+            "face": face,
+            "frame_index": frame_index,
+            "timestamp": timestamp_iso,
+            "inference_ms": round(latency_ms, 2),
+            "container_count": len(container_records),
+            "containers": container_records,
+        }
     for idx, c in enumerate(containers):
         meta = CONTAINER_META[c.class_id]
         # Diện tích bề mặt container (ưu tiên diện tích mask, fallback bbox nếu mask quá nhỏ)

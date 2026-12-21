@@ -17,6 +17,7 @@ from .config import COLORS_BGR, DEFAULT_ROIS
 from .damage_analyzer import analyze_frame_detections
 from .onnx_detector import Detection, YoloSegONNX
 from .roi_trigger import ROITrigger
+from .two_stage_detector import TwoStageDefectDetector
 
 
 def draw_overlay(
@@ -132,7 +133,14 @@ def process_single_stream(
                 detections, infer_ms = [], 0.0
                 ai_skipped += 1
 
-            record = analyze_frame_detections(detections, camera_id, frame_idx, ts_iso, infer_ms)
+            record = analyze_frame_detections(
+                detections,
+                camera_id,
+                frame_idx,
+                ts_iso,
+                infer_ms,
+                fallback_roi_box=trigger.get_roi_box(frame.shape),
+            )
             record["roi_triggered"] = run_ai
             f_out.write(json.dumps(record, ensure_ascii=False) + "\n")
 
@@ -177,14 +185,31 @@ def run_4_streams_parallel(
     output_dir: str,
     frame_stride: int = 3,
     max_frames: Optional[int] = None,
+    stage2_cls_onnx_path: Optional[str] = None,
+    conf_threshold: float = 0.25,
 ) -> List[Dict[str, Any]]:
-    """Bước 6: Khởi chạy song song 4 luồng camera bằng ThreadPoolExecutor + ONNX Runtime."""
+    """Bước 6: Khởi chạy song song 4 luồng camera bằng ThreadPoolExecutor + ONNX Runtime.
+    Nếu truyền `stage2_cls_onnx_path`, tự động chạy kiến trúc Two-Stage (Segmenter -> Classifier).
+    """
     os.makedirs(output_dir, exist_ok=True)
     samples_dir = os.path.join(output_dir, "samples")
 
-    # Dùng 1 session ONNX tối ưu 2 intra-threads x 4 luồng song song (khớp Ryzen 7 8 nhân)
-    detector = YoloSegONNX(onnx_path=onnx_path, imgsz=640, conf_threshold=0.35, intra_threads=2)
-    print(f"[PortGuard AI] ONNX Runtime active provider: {detector.active_provider}")
+    if stage2_cls_onnx_path:
+        detector = TwoStageDefectDetector(
+            stage1_onnx_path=onnx_path,
+            stage2_onnx_path=stage2_cls_onnx_path,
+            conf_threshold=conf_threshold,
+            intra_threads=2,
+        )
+        print(f"[PortGuard AI] Mode: TWO-STAGE ONNX (Stage1 Seg + Stage2 Cls) | Provider: {detector.active_provider}")
+    else:
+        detector = YoloSegONNX(
+            onnx_path=onnx_path,
+            imgsz=640,
+            conf_threshold=conf_threshold,
+            intra_threads=2,
+        )
+        print(f"[PortGuard AI] Mode: SINGLE-STAGE ONNX | Provider: {detector.active_provider}")
 
     t0 = time.perf_counter()
     results = []
