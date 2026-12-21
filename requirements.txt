@@ -1,5 +1,10 @@
 opencv-python>=4.10.0
 numpy>=1.26.0
 onnxruntime>=1.19.0
+fastapi>=0.115.0
+uvicorn>=0.30.0
+reportlab>=4.2.0
+requests>=2.32.0
+rapidocr>=3.8,<4
 # Optional (chỉ cần khi chạy train/export bằng PyTorch):
 # ultralytics>=8.4.0

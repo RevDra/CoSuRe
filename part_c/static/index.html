@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="dark light" />
+  <title>PortGuard AI — Smart Gate Control Dashboard (A + B + C + D)</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0b1120;
+      --panel: #111827;
+      --panel-2: #1e293b;
+      --border: #273449;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --ok: #22c55e;
+      --warn: #f59e0b;
+      --crit: #ef4444;
+      --radius: 12px;
+      scrollbar-color: #475569 #0f172a;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+
+    header {
+      background: linear-gradient(90deg, #0f172a 0%, #172554 100%);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-dot {
+      width: 12px; height: 12px; border-radius: 50%;
+      background: var(--ok);
+      box-shadow: 0 0 12px var(--ok);
+    }
+    .brand h1 { font-size: 1.15rem; font-weight: 700; letter-spacing: 0.3px; }
+    .brand p { font-size: 0.8rem; color: var(--muted); }
+
+    .header-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+    button {
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s;
+    }
+    button:hover { background: #26354d; border-color: var(--accent); }
+    button.primary { background: #0284c7; border-color: #38bdf8; color: #fff; }
+    button.primary:hover { background: #0369a1; }
+    button.sm { padding: 5px 10px; font-size: 0.78rem; }
+
+    main { max-width: 1520px; margin: 0 auto; padding: 18px 24px 40px; display: grid; gap: 18px; }
+
+    /* KPI row */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
+    }
+    .kpi {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+    }
+    .kpi .label { font-size: 0.76rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; }
+    .kpi .val { font-size: 1.55rem; font-weight: 700; margin-top: 4px; }
+    .kpi .sub { font-size: 0.78rem; color: var(--muted); margin-top: 2px; }
+    .val.ok { color: var(--ok); }
+    .val.warn { color: var(--warn); }
+    .val.crit { color: var(--crit); }
+    .val.accent { color: var(--accent); }
+
+    /* Section cards */
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+    }
+    .card-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .card-head h2 { font-size: 1rem; font-weight: 700; }
+    .pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 3px 9px; border-radius: 999px; font-size: 0.75rem; font-weight: 600;
+      background: var(--panel-2); color: var(--text); border: 1px solid var(--border);
+    }
+    .pill.LOW, .pill.VALID { background: rgba(34, 197, 94, 0.16); color: #86efac; border-color: rgba(34, 197, 94, 0.4); }
+    .pill.MEDIUM { background: rgba(245, 158, 11, 0.16); color: #fcd34d; border-color: rgba(245, 158, 11, 0.4); }
+    .pill.CRITICAL, .pill.ALERT { background: rgba(239, 68, 68, 0.18); color: #fca5a5; border-color: rgba(239, 68, 68, 0.45); }
+
+    /* 4-camera grid */
+    .cam-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+    @media (max-width: 900px) { .cam-grid { grid-template-columns: 1fr; } }
+    .cam-box {
+      position: relative;
+      background: #020617;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      aspect-ratio: 16 / 9;
+    }
+    .cam-box img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .cam-tag {
+      position: absolute; top: 8px; left: 8px;
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      padding: 3px 9px; border-radius: 6px;
+      font-size: 0.75rem; font-weight: 600;
+    }
+
+    /* Responsive accessible data table (Modern Web Guidance) */
+    .table-wrapper {
+      overflow: auto;
+      max-inline-size: 100%;
+      max-block-size: min(440px, 65vh);
+      container-type: inline-size;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+    }
+    table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 0.86rem; }
+    caption { text-align: left; padding: 8px 12px; font-size: 0.8rem; color: var(--muted); background: #0f172a; }
+    thead { position: sticky; inset-block-start: 0; z-index: 2; background: #1e293b; }
+    th, td { padding: 10px 12px; border-bottom: 1px solid var(--border); text-align: left; white-space: nowrap; }
+    thead th { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.4px; color: #cbd5e1; }
+    tbody th { position: sticky; inset-inline-start: 0; background: var(--panel); font-family: ui-monospace, monospace; font-weight: 700; color: var(--accent); z-index: 1; }
+    tbody tr:hover td, tbody tr:hover th { background: rgba(56, 189, 248, 0.06); }
+
+    @container (width < 640px) {
+      table, thead, tbody, tr, th, td { display: block; white-space: normal; }
+      thead { display: none; }
+      tr { margin-block-end: 10px; border: 1px solid var(--border); border-radius: 8px; padding: 6px; }
+      tbody th { position: static; background: var(--panel-2); border-radius: 6px; }
+    }
+
+    /* Webhook form */
+    .bot-bar {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    input[type="text"], input[type="password"] {
+      width: 100%;
+      background: #0f172a;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 0.84rem;
+    }
+    pre.console {
+      background: #020617;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 0.8rem;
+      color: #a5f3fc;
+      overflow-x: auto;
+      white-space: pre-wrap;
+    }
+    .split-2 { display: grid; grid-template-columns: 1.3fr 1fr; gap: 16px; }
+    @media (max-width: 1050px) { .split-2 { grid-template-columns: 1fr; } }
+
+    /* Toast notification banner */
+    #toast {
+      position: fixed;
+      top: 18px;
+      right: 22px;
+      z-index: 9999;
+      max-width: 420px;
+      padding: 12px 16px;
+      border-radius: 10px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: #0f172a;
+      color: var(--text);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.5);
+      display: none;
+    }
+    #toast.show { display: block; }
+    #toast.info { border-color: var(--accent); background: #0c2340; color: #e0f2fe; }
+    #toast.ok { border-color: var(--ok); background: #052e16; color: #bbf7d0; }
+    #toast.err { border-color: var(--crit); background: #450a0a; color: #fecaca; }
+    button:disabled { opacity: 0.6; cursor: wait; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div class="brand-dot" aria-hidden="true"></div>
+      <div>
+        <h1>PortGuard AI — Smart Gate Control Center</h1>
+        <p>Tích hợp End-to-End: 3D Unity (A) → Two-Stage ONNX 4 luồng (B) → RapidOCR ISO 6346 (D) → Dashboard &amp; PDF/Bot (C)</p>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button id="btnToggleLive" class="primary" onclick="toggleStreamMode()">Chế độ: Live AI Stream (4 Cam)</button>
+      <button onclick="refreshWithToast()">Làm mới dữ liệu</button>
+    </div>
+  </header>
+  <div id="toast" role="status" aria-live="polite"></div>
+
+  <main>
+    <!-- KPI Cards -->
+    <section class="kpi-grid" aria-label="Chỉ số hiệu năng hệ thống">
+      <div class="kpi">
+        <div class="label">Kiến trúc AI (Phần B)</div>
+        <div class="val accent" id="kpiArch">Two-Stage ONNX</div>
+        <div class="sub">100% Public v10 (70/20/10) • 0% Leakage 3D</div>
+      </div>
+      <div class="kpi">
+        <div class="label">Tầng 2 Accuracy (dent/hole/rust)</div>
+        <div class="val ok" id="kpiClsAcc">86.13%</div>
+        <div class="sub">Val: 89.12% | dent 90% • rust 88.9% • hole 54.4%</div>
+      </div>
+      <div class="kpi">
+        <div class="label">Độ trễ TB (4 luồng CPU)</div>
+        <div class="val" id="kpiLatency">-- ms</div>
+        <div class="sub">Tầng 1 Test Box mAP50: 36.21% (Cao nhất)</div>
+      </div>
+      <div class="kpi">
+        <div class="label">Cảnh báo Nghiêm trọng</div>
+        <div class="val crit" id="kpiCrit">0</div>
+        <div class="sub" id="kpiSevSub">MEDIUM: 0 • LOW: 0</div>
+      </div>
+    </section>
+
+    <!-- 4 Camera Live View -->
+    <section class="card">
+      <div class="card-head">
+        <h2>Giám sát trực tiếp 4 góc Camera (Two-Stage ONNX + ROI Trigger)</h2>
+        <span class="pill VALID" id="streamStatusPill">LIVE MJPEG • 4 LUỒNG SONG SONG</span>
+      </div>
+      <div id="liveGrid" class="cam-grid">
+        <div class="cam-box">
+          <span class="cam-tag">CAM 1 · LEFT SIDE VIEW</span>
+          <img id="img_cam_left" src="/api/stream/cam_left" alt="Camera Left Side View" />
+        </div>
+        <div class="cam-box">
+          <span class="cam-tag">CAM 2 · RIGHT SIDE VIEW</span>
+          <img id="img_cam_right" src="/api/stream/cam_right" alt="Camera Right Side View" />
+        </div>
+        <div class="cam-box">
+          <span class="cam-tag">CAM 3 · TOP-DOWN VIEW (NÓC)</span>
+          <img id="img_cam_top" src="/api/stream/cam_top" alt="Camera Top-Down View" />
+        </div>
+        <div class="cam-box">
+          <span class="cam-tag">CAM 4 · REAR GATE VIEW (CỬA SAU)</span>
+          <img id="img_cam_rear" src="/api/stream/cam_rear" alt="Camera Rear Gate View" />
+        </div>
+      </div>
+      <div id="videoFallback" style="display:none; text-align:center;">
+        <video id="demoVideoPlayer" controls autoplay loop muted playsinline style="width:100%; max-height:540px; border-radius:10px; border:1px solid var(--border); background:#020617;">
+          <source src="/api/media/demo-video" type="video/webm" />
+        </video>
+      </div>
+    </section>
+
+    <!-- Merged OCR (Part D) + Damage (Part B) Table + PDF & Webhook Bot -->
+    <section class="card">
+      <div class="card-head">
+        <h2>Hồ sơ Container qua cổng (Hợp nhất RapidOCR ISO 6346 + AI Hư hại Phần B)</h2>
+        <span class="pill" id="mergeBadge">Đang tải...</span>
+      </div>
+      <div tabindex="0" role="region" aria-labelledby="iso-table-caption" class="table-wrapper">
+        <table>
+          <caption id="iso-table-caption">Danh sách mã container đọc từ video, kiểm tra chuẩn ISO 6346, gắn mức hư hại và xuất báo cáo PDF / gửi Bot cảnh báo</caption>
+          <thead>
+            <tr>
+              <th>Mã Container (ISO)</th>
+              <th>Khung hình</th>
+              <th>Kiểm tra ISO 6346</th>
+              <th>Mặt</th>
+              <th>Loại hư hại</th>
+              <th>Tỷ lệ R (%)</th>
+              <th>Mức độ</th>
+              <th>Thao tác (PDF / Bot)</th>
+            </tr>
+          </thead>
+          <tbody id="isoTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Bottom split: Recent Part B Frame Events + Automated Webhook Bot Panel -->
+    <div class="split-2">
+      <section class="card">
+        <div class="card-head">
+          <h2>Nhật ký phát hiện hư hại chi tiết (4 Luồng Phần B)</h2>
+          <span class="pill" id="dmgBreakdown">dent: 0 | hole: 0 | rust: 0</span>
+        </div>
+        <div tabindex="0" role="region" aria-labelledby="events-caption" class="table-wrapper">
+          <table>
+            <caption id="events-caption">Các khung hình phát hiện lỗi trên 4 góc camera (kèm phân khu front/middle/rear)</caption>
+            <thead>
+              <tr>
+                <th>Camera</th>
+                <th>Frame</th>
+                <th>Loại lỗi</th>
+                <th>Phân khu</th>
+                <th>Tỷ lệ R%</th>
+                <th>Mức độ</th>
+              </tr>
+            </thead>
+            <tbody id="eventsTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <h2>Cấu hình Bot Cảnh báo Tự động (Telegram / Teams / Webhook)</h2>
+          <span class="pill">Tầng 4 · Automated Reporting</span>
+        </div>
+        <div class="bot-bar">
+          <input id="tgToken" type="password" placeholder="Telegram Bot Token (để trống = dùng mặc định đã lưu)" />
+          <input id="tgChatId" type="text" placeholder="Telegram Chat ID (để trống = dùng mặc định đã lưu)" />
+          <input id="webhookUrl" type="text" placeholder="Hoặc Webhook URL (Teams / Slack / Email)" />
+        </div>
+        <pre id="botConsole" class="console">Sẵn sàng. Bấm nút "Gửi Bot" trên bất kỳ dòng container nào để gửi báo cáo tự động cho trưởng ca...</pre>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    let liveMode = true;
+    let toastTimer = null;
+
+    function showToast(msg, type = "info", durationMs = 4500) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.className = "show " + type;
+      if (toastTimer) clearTimeout(toastTimer);
+      if (durationMs > 0) {
+        toastTimer = setTimeout(() => { el.className = ""; }, durationMs);
+      }
+    }
+
+    async function refreshWithToast() {
+      showToast("Đang làm mới dữ liệu...", "info", 0);
+      await loadOverview();
+      showToast("Đã làm mới toàn bộ số liệu & bảng hồ sơ!", "ok", 3000);
+    }
+
+    function toggleStreamMode() {
+      liveMode = !liveMode;
+      const liveGrid = document.getElementById("liveGrid");
+      const videoBox = document.getElementById("videoFallback");
+      const btn = document.getElementById("btnToggleLive");
+      const pill = document.getElementById("streamStatusPill");
+
+      if (liveMode) {
+        liveGrid.style.display = "grid";
+        videoBox.style.display = "none";
+        btn.textContent = "Chế độ: Live AI Stream (4 Cam)";
+        pill.textContent = "LIVE MJPEG • 4 LUỒNG SONG SONG";
+        ["cam_left", "cam_right", "cam_top", "cam_rear"].forEach(c => {
+          document.getElementById("img_" + c).src = "/api/stream/" + c + "?t=" + Date.now();
+        });
+      } else {
+        ["cam_left", "cam_right", "cam_top", "cam_rear"].forEach(c => {
+          document.getElementById("img_" + c).src = "/api/media/snapshot/" + c;
+        });
+        liveGrid.style.display = "none";
+        videoBox.style.display = "block";
+        btn.textContent = "Chế độ: Video Demo 2×2 (Mượt 10 FPS)";
+        pill.textContent = "PRE-RENDERED DEMO 2×2 HD";
+      }
+    }
+
+    async function loadOverview() {
+      const res = await fetch("/api/overview");
+      const data = await res.json();
+      const pb = data.part_b_summary;
+
+      document.getElementById("kpiLatency").textContent = pb.avg_infer_ms + " ms";
+      document.getElementById("kpiCrit").textContent = pb.severity_totals.CRITICAL || 0;
+      document.getElementById("kpiSevSub").textContent =
+        `MEDIUM: ${pb.severity_totals.MEDIUM || 0} • LOW: ${pb.severity_totals.LOW || 0}`;
+      document.getElementById("dmgBreakdown").textContent =
+        `dent: ${pb.damage_totals.dent} | hole: ${pb.damage_totals.hole} | rust: ${pb.damage_totals.rust}`;
+      document.getElementById("mergeBadge").textContent =
+        `Đã đọc ${data.containers_table.length} mã OCR • Chưa khớp: ${data.unmatched_count}`;
+
+      const tbody = document.getElementById("isoTableBody");
+      tbody.innerHTML = "";
+      for (const row of data.containers_table) {
+        const isoOk = row.check_digit_valid && row.equipment_category_valid;
+        const isoLabel = isoOk
+          ? '<span class="pill VALID">Hợp lệ (ISO 6346)</span>'
+          : `<span class="pill ALERT">${!row.equipment_category_valid ? "Thiếu chữ U/J/Z" : "Sai Check Digit"}</span>`;
+        const sevCls = ["LOW", "MEDIUM", "CRITICAL"].includes(row.severity) ? row.severity : "";
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <th>${row.container_code}</th>
+          <td>${row.source} #${row.frame_index} (${row.ocr_conf}%)</td>
+          <td>${isoLabel}</td>
+          <td>${String(row.face).toUpperCase()}</td>
+          <td>${row.damage_types.length ? row.damage_types.join(", ") : "Không phát hiện"}</td>
+          <td>${Number(row.damage_ratio_pct).toFixed(3)}%</td>
+          <td><span class="pill ${sevCls}">${row.severity}</span></td>
+          <td>
+            <button class="sm primary" onclick="downloadPdf('${row.container_code}')">Xuất PDF</button>
+            <button class="sm" onclick="sendBot('${row.container_code}')">Gửi Bot</button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      }
+
+      const evBody = document.getElementById("eventsTableBody");
+      evBody.innerHTML = "";
+      for (const ev of pb.recent_events.slice(0, 25)) {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <th>${ev.camera_id}</th>
+          <td>#${ev.frame_index}</td>
+          <td>${ev.damage_types.join(", ")}</td>
+          <td>${ev.zones.join(", ")}</td>
+          <td>${Number(ev.damage_ratio_pct).toFixed(2)}%</td>
+          <td><span class="pill ${ev.severity}">${ev.severity}</span></td>
+        `;
+        evBody.appendChild(tr);
+      }
+    }
+
+    function downloadPdf(code) {
+      window.open("/api/report/" + encodeURIComponent(code) + "/pdf", "_blank");
+    }
+
+    async function sendBot(code) {
+      const consoleEl = document.getElementById("botConsole");
+      consoleEl.textContent = `Đang gửi báo cáo cho ${code}...`;
+      showToast(`Đang gửi cảnh báo Bot cho ${code}...`, "info", 0);
+      try {
+        const res = await fetch("/api/notify", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            container_code: code,
+            telegram_bot_token: document.getElementById("tgToken").value,
+            telegram_chat_id: document.getElementById("tgChatId").value,
+            webhook_url: document.getElementById("webhookUrl").value,
+          }),
+        });
+        const out = await res.json();
+        consoleEl.textContent = JSON.stringify(out, null, 2);
+        if (out.sent) {
+          showToast(`Đã gửi báo cáo ${code} qua ${out.channel.toUpperCase()} thành công!`, "ok", 4500);
+        } else {
+          showToast(`Gửi báo cáo ${code} thất bại (HTTP ${out.status_code}).`, "err", 5000);
+        }
+      } catch (e) {
+        consoleEl.textContent = "Lỗi: " + e.message;
+        showToast("Lỗi khi gửi Bot: " + e.message, "err", 5000);
+      }
+    }
+
+    async function rerunPipeline() {
+      const btn = document.getElementById("btnRerunPipeline");
+      const consoleEl = document.getElementById("botConsole");
+      btn.disabled = true;
+      btn.textContent = "⏳ Đang chạy OCR + Ghép...";
+      showToast("⏳ Đang chạy RapidOCR (Phần D) và ghép dữ liệu Phần B...", "info", 0);
+      consoleEl.textContent = "Đang chạy lại RapidOCR (Phần D) và ghép dữ liệu Phần B...";
+      try {
+        const res = await fetch("/api/run-pipeline", { method: "POST" });
+        const out = await res.json();
+        if (!res.ok) {
+          throw new Error(out.detail || "HTTP " + res.status);
+        }
+        consoleEl.textContent = JSON.stringify(out, null, 2);
+        await loadOverview();
+        const mergeLine = (out.merge_log || "").split("\n").pop() || "Hoàn tất!";
+        showToast("✅ Chạy OCR + Ghép Phần B thành công! " + mergeLine, "ok", 6000);
+      } catch (e) {
+        consoleEl.textContent = "Lỗi chạy pipeline: " + e.message;
+        showToast("❌ Lỗi chạy OCR + Ghép: " + e.message, "err", 6000);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Chạy lại OCR + Ghép Phần B";
+      }
+    }
+
+    loadOverview();
+  </script>
+</body>
+</html>

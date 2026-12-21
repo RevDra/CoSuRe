@@ -114,6 +114,7 @@ InitTestScene*.unity*
 /[Aa]ssets/[Ss]ceneDependencyCache*
 
 # Python & Part B AI Engine temporary/redundant artifacts
+.env
 __pycache__/
 *.py[cod]
 .venv/
