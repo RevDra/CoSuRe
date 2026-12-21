@@ -2,8 +2,9 @@ import cv2
 import os
 import glob
 
-VIDEO_DIR = r"E:\CoSuRe\Video"
-OUTPUT_DIR = r"E:\CoSuRe\dataset_frames"
+BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+VIDEO_DIR = os.path.join(BASE_DIR, "Video")
+OUTPUT_DIR = os.path.join(BASE_DIR, "dataset_frames")
 TARGET_FRAMES_PER_VIDEO = 45  # ~45 ảnh mỗi góc camera -> tổng ~180 ảnh
 
 os.makedirs(OUTPUT_DIR, exist_ok=True)

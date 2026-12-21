@@ -10,16 +10,17 @@ import numpy as np
 
 from ai_engine.multi_stream_runner import run_4_streams_parallel
 
-ONNX_MODEL = r"E:\CoSuRe\models\yolo26n_seg\best.onnx"
-OUTPUT_DIR = r"E:\CoSuRe\outputs_part_b"
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+ONNX_MODEL = os.path.join(BASE_DIR, "models", "yolo26n_seg", "best.onnx")
+OUTPUT_DIR = os.path.join(BASE_DIR, "outputs_part_b")
 
 # Khi chạy thật với MediaMTX của Ngọc, chỉ cần đổi 4 đường dẫn này thành:
 # "rtsp://localhost:8554/cam_left", "rtsp://localhost:8554/cam_right", ...
 STREAMS = {
-    "cam_left":  r"E:\CoSuRe\Video\left_002.mp4",
-    "cam_right": r"E:\CoSuRe\Video\right_008.mp4",
-    "cam_top":   r"E:\CoSuRe\Video\top_004.mp4",
-    "cam_rear":  r"E:\CoSuRe\Video\behind_003.mp4",
+    "cam_left":  os.path.join(BASE_DIR, "Video", "left_002.mp4"),
+    "cam_right": os.path.join(BASE_DIR, "Video", "right_008.mp4"),
+    "cam_top":   os.path.join(BASE_DIR, "Video", "top_004.mp4"),
+    "cam_rear":  os.path.join(BASE_DIR, "Video", "behind_003.mp4"),
 }
 
 

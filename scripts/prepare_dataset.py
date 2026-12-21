@@ -7,11 +7,12 @@ from collections import Counter, defaultdict
 import cv2
 import numpy as np
 
-ZIP_GLOB = r"E:\CoSuRe\job_*segmentation*.zip"
-FRAMES_DIR = r"E:\CoSuRe\dataset_frames"
-OUT_DIR = r"E:\CoSuRe\yolo_dataset"
-OUT_ZIP = r"E:\CoSuRe\portguard_yolo_dataset.zip"
-VERIFY_IMG = r"C:\Users\pc\.gemini\antigravity\brain\59e033f2-55f5-41f2-9f8f-9709472fd097\scratch\verify_labels_grid.jpg"
+BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+ZIP_GLOB = os.path.join(BASE_DIR, "job_*segmentation*.zip")
+FRAMES_DIR = os.path.join(BASE_DIR, "dataset_frames")
+OUT_DIR = os.path.join(BASE_DIR, "yolo_dataset")
+OUT_ZIP = os.path.join(BASE_DIR, "portguard_yolo_dataset.zip")
+VERIFY_IMG = os.path.join(BASE_DIR, "outputs_part_b", "verify_labels_grid.jpg")
 
 VAL_RATIO = 0.2
 SEED = 42

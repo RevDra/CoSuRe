@@ -119,8 +119,16 @@ __pycache__/
 .venv/
 venv/
 ~$*
+*.zip
 dataset_frames/
-portguard_yolo_dataset.zip
 job_*_annotations_*
 Video/*.mp4
+NewVideo/
+public_yolo_dataset/
+v10_yolo_dataset/
+da_yolo_dataset/
+models/yolo26n_seg_public/
+models/yolo26n_seg_v10/
+models/yolo26s_seg_v10/
+
 
