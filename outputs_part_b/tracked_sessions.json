@@ -1,0 +1,411 @@
+{
+  "tracker": "ByteTrack (2-stage High/Low IoU + Constant-Velocity Prediction)",
+  "cameras": [
+    {
+      "camera_id": "cam_left",
+      "source_video": "left_002.mp4",
+      "face": "left",
+      "total_frames_scanned": 120,
+      "raw_frames_with_defects": 63,
+      "unique_defect_tracks_bytetrack": 12,
+      "deduplicated_vehicle_passes": 3,
+      "passes": [
+        {
+          "session_id": "TRK-L01",
+          "camera_id": "cam_left",
+          "face": "left",
+          "source_video": "left_002.mp4",
+          "first_frame": 9,
+          "last_frame": 66,
+          "active_frames": 20,
+          "unique_defect_track_ids": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "peak_severity": "CRITICAL",
+          "max_damage_ratio_pct": 8.517,
+          "max_weighted_score_pct": 16.695,
+          "damage_types": [
+            "dent",
+            "hole",
+            "rust"
+          ],
+          "zones": [
+            "front",
+            "middle",
+            "rear"
+          ],
+          "matched_ocr_codes": [
+            {
+              "container_code": "MAEU7392045",
+              "frame_index": 42,
+              "time_seconds": 1.4,
+              "ocr_confidence": 0.9367,
+              "iso_valid": true
+            }
+          ]
+        },
+        {
+          "session_id": "TRK-L02",
+          "camera_id": "cam_left",
+          "face": "left",
+          "source_video": "left_002.mp4",
+          "first_frame": 108,
+          "last_frame": 171,
+          "active_frames": 22,
+          "unique_defect_track_ids": [
+            6,
+            7,
+            8,
+            9,
+            10,
+            11
+          ],
+          "peak_severity": "CRITICAL",
+          "max_damage_ratio_pct": 2.847,
+          "max_weighted_score_pct": 8.542,
+          "damage_types": [
+            "hole"
+          ],
+          "zones": [
+            "front",
+            "middle",
+            "rear"
+          ],
+          "matched_ocr_codes": []
+        },
+        {
+          "session_id": "TRK-L03",
+          "camera_id": "cam_left",
+          "face": "left",
+          "source_video": "left_002.mp4",
+          "first_frame": 219,
+          "last_frame": 279,
+          "active_frames": 21,
+          "unique_defect_track_ids": [
+            12
+          ],
+          "peak_severity": "MEDIUM",
+          "max_damage_ratio_pct": 3.507,
+          "max_weighted_score_pct": 3.507,
+          "damage_types": [
+            "rust"
+          ],
+          "zones": [
+            "front",
+            "middle",
+            "rear"
+          ],
+          "matched_ocr_codes": [
+            {
+              "container_code": "MSCU4829104",
+              "frame_index": 255,
+              "time_seconds": 8.5,
+              "ocr_confidence": 0.98505,
+              "iso_valid": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "camera_id": "cam_right",
+      "source_video": "right_008.mp4",
+      "face": "right",
+      "total_frames_scanned": 120,
+      "raw_frames_with_defects": 84,
+      "unique_defect_tracks_bytetrack": 16,
+      "deduplicated_vehicle_passes": 4,
+      "passes": [
+        {
+          "session_id": "TRK-R01",
+          "camera_id": "cam_right",
+          "face": "right",
+          "source_video": "right_008.mp4",
+          "first_frame": 0,
+          "last_frame": 69,
+          "active_frames": 22,
+          "unique_defect_track_ids": [
+            1,
+            2,
+            3
+          ],
+          "peak_severity": "CRITICAL",
+          "max_damage_ratio_pct": 26.735,
+          "max_weighted_score_pct": 40.102,
+          "damage_types": [
+            "dent"
+          ],
+          "zones": [
+            "front",
+            "middle",
+            "rear"
+          ],
+          "matched_ocr_codes": []
+        },
+        {
+          "session_id": "TRK-R02",
+          "camera_id": "cam_right",
+          "face": "right",
+          "source_video": "right_008.mp4",
+          "first_frame": 102,
+          "last_frame": 180,
+          "active_frames": 24,
+          "unique_defect_track_ids": [
+            4,
+            5,
+            6,
+            7,
+            8
+          ],
+          "peak_severity": "CRITICAL",
+          "max_damage_ratio_pct": 26.351,
+          "max_weighted_score_pct": 39.527,
+          "damage_types": [
+            "dent"
+          ],
+          "zones": [
+            "front",
+            "middle",
+            "rear"
+          ],
+          "matched_ocr_codes": []
+        },
+        {
+          "session_id": "TRK-R03",
+          "camera_id": "cam_right",
+          "face": "right",
+          "source_video": "right_008.mp4",
+          "first_frame": 213,
+          "last_frame": 285,
+          "active_frames": 23,
+          "unique_defect_track_ids": [
+            9,
+            10,
+            11,
+            12
+          ],
+          "peak_severity": "CRITICAL",
+          "max_damage_ratio_pct": 19.101,
+          "max_weighted_score_pct": 28.044,
+          "damage_types": [
+            "dent",
+            "hole",
+            "rust"
+          ],
+          "zones": [
+            "front",
+            "middle",
+            "rear"
+          ],
+          "matched_ocr_codes": []
+        },
+        {
+          "session_id": "TRK-R04",
+          "camera_id": "cam_right",
+          "face": "right",
+          "source_video": "right_008.mp4",
+          "first_frame": 306,
+          "last_frame": 357,
+          "active_frames": 15,
+          "unique_defect_track_ids": [
+            13,
+            14,
+            15,
+            16
+          ],
+          "peak_severity": "CRITICAL",
+          "max_damage_ratio_pct": 19.412,
+          "max_weighted_score_pct": 28.515,
+          "damage_types": [
+            "dent",
+            "rust"
+          ],
+          "zones": [
+            "front",
+            "middle",
+            "rear"
+          ],
+          "matched_ocr_codes": []
+        }
+      ]
+    },
+    {
+      "camera_id": "cam_top",
+      "source_video": "top_004.mp4",
+      "face": "top",
+      "total_frames_scanned": 120,
+      "raw_frames_with_defects": 11,
+      "unique_defect_tracks_bytetrack": 11,
+      "deduplicated_vehicle_passes": 3,
+      "passes": [
+        {
+          "session_id": "TRK-T01",
+          "camera_id": "cam_top",
+          "face": "top",
+          "source_video": "top_004.mp4",
+          "first_frame": 42,
+          "last_frame": 54,
+          "active_frames": 5,
+          "unique_defect_track_ids": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "peak_severity": "CRITICAL",
+          "max_damage_ratio_pct": 4.874,
+          "max_weighted_score_pct": 12.757,
+          "damage_types": [
+            "hole",
+            "rust"
+          ],
+          "zones": [
+            "front",
+            "middle"
+          ],
+          "matched_ocr_codes": []
+        },
+        {
+          "session_id": "TRK-T02",
+          "camera_id": "cam_top",
+          "face": "top",
+          "source_video": "top_004.mp4",
+          "first_frame": 141,
+          "last_frame": 141,
+          "active_frames": 1,
+          "unique_defect_track_ids": [
+            6
+          ],
+          "peak_severity": "CRITICAL",
+          "max_damage_ratio_pct": 27.896,
+          "max_weighted_score_pct": 41.843,
+          "damage_types": [
+            "dent"
+          ],
+          "zones": [
+            "middle"
+          ],
+          "matched_ocr_codes": []
+        },
+        {
+          "session_id": "TRK-T03",
+          "camera_id": "cam_top",
+          "face": "top",
+          "source_video": "top_004.mp4",
+          "first_frame": 252,
+          "last_frame": 264,
+          "active_frames": 5,
+          "unique_defect_track_ids": [
+            7,
+            8,
+            9,
+            10,
+            11
+          ],
+          "peak_severity": "MEDIUM",
+          "max_damage_ratio_pct": 4.904,
+          "max_weighted_score_pct": 4.904,
+          "damage_types": [
+            "rust"
+          ],
+          "zones": [
+            "front",
+            "middle"
+          ],
+          "matched_ocr_codes": []
+        }
+      ]
+    },
+    {
+      "camera_id": "cam_rear",
+      "source_video": "behind_003.mp4",
+      "face": "rear",
+      "total_frames_scanned": 120,
+      "raw_frames_with_defects": 16,
+      "unique_defect_tracks_bytetrack": 5,
+      "deduplicated_vehicle_passes": 3,
+      "passes": [
+        {
+          "session_id": "TRK-B01",
+          "camera_id": "cam_rear",
+          "face": "rear",
+          "source_video": "behind_003.mp4",
+          "first_frame": 57,
+          "last_frame": 57,
+          "active_frames": 1,
+          "unique_defect_track_ids": [
+            1
+          ],
+          "peak_severity": "LOW",
+          "max_damage_ratio_pct": 1.37,
+          "max_weighted_score_pct": 1.37,
+          "damage_types": [
+            "rust"
+          ],
+          "zones": [
+            "rear"
+          ],
+          "matched_ocr_codes": []
+        },
+        {
+          "session_id": "TRK-B02",
+          "camera_id": "cam_rear",
+          "face": "rear",
+          "source_video": "behind_003.mp4",
+          "first_frame": 186,
+          "last_frame": 186,
+          "active_frames": 1,
+          "unique_defect_track_ids": [
+            2
+          ],
+          "peak_severity": "CRITICAL",
+          "max_damage_ratio_pct": 0.842,
+          "max_weighted_score_pct": 2.525,
+          "damage_types": [
+            "hole"
+          ],
+          "zones": [
+            "middle"
+          ],
+          "matched_ocr_codes": []
+        },
+        {
+          "session_id": "TRK-B03",
+          "camera_id": "cam_rear",
+          "face": "rear",
+          "source_video": "behind_003.mp4",
+          "first_frame": 249,
+          "last_frame": 306,
+          "active_frames": 14,
+          "unique_defect_track_ids": [
+            3,
+            4,
+            5
+          ],
+          "peak_severity": "CRITICAL",
+          "max_damage_ratio_pct": 7.99,
+          "max_weighted_score_pct": 11.257,
+          "damage_types": [
+            "dent",
+            "rust"
+          ],
+          "zones": [
+            "front",
+            "rear"
+          ],
+          "matched_ocr_codes": []
+        }
+      ]
+    }
+  ],
+  "totals": {
+    "raw_frames_with_defects": 174,
+    "unique_defect_tracks_bytetrack": 44,
+    "deduplicated_vehicle_passes": 13
+  }
+}

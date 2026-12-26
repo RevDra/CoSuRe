@@ -1,0 +1,207 @@
+{
+  "info": {
+    "_postman_id": "c0500e01-8088-4a1b-9c2d-portguard2026",
+    "name": "PortGuard AI (CoSuRe) — Backend APIs",
+    "description": "Bộ 15 API FastAPI phục vụ đấu nối App PC (Qt 6) với lõi Two-Stage ONNX, RapidOCR ISO 6346, ByteTrack, SQLite, PDF ReportLab và Telegram/Webhook.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "base_url", "value": "http://127.0.0.1:8088" },
+    { "key": "container_code", "value": "MAEU7392045" },
+    { "key": "cam_id", "value": "cam_left" }
+  ],
+  "item": [
+    {
+      "name": "A. Camera Streams & Media",
+      "item": [
+        {
+          "name": "1. Live MJPEG Stream (AI Overlay)",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/api/stream/{{cam_id}}",
+            "description": "Stream MJPEG thời gian thực (cam_left, cam_right, cam_top, cam_rear) đã chạy ROI Trigger + Two-Stage ONNX."
+          }
+        },
+        {
+          "name": "2. Pre-rendered Demo Video 2x2",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/api/media/demo-video",
+            "description": "Video WebM/MP4 tổng hợp 4 góc camera."
+          }
+        },
+        {
+          "name": "3. Camera Snapshot (JPEG)",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/api/media/snapshot/{{cam_id}}",
+            "description": "Ảnh chụp tĩnh mới nhất của 1 camera có lớp phủ AI."
+          }
+        },
+        {
+          "name": "4. Playback Timeline (120 Steps)",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/api/playback-timeline",
+            "description": "Dữ liệu thật từng khung hình 4 camera để đồng bộ HUD/Biểu đồ."
+          }
+        }
+      ]
+    },
+    {
+      "name": "B. Overview, Live Telemetry & Direct AI",
+      "item": [
+        {
+          "name": "5. System Overview (Merged OCR + Part B)",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/api/overview",
+            "description": "Tổng quan hệ thống, bảng hồ sơ container ghép OCR ISO 6346 + AI hư hại."
+          }
+        },
+        {
+          "name": "6. Live Telemetry (In-App Alerts & Stats)",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/api/live-telemetry",
+            "description": "Polling thời gian thực (500-1000ms) lấy trạng thái 4 cam, độ trễ ms và danh sách cảnh báo mới nhất cho App PC."
+          }
+        },
+        {
+          "name": "7. Predict Single Image (Two-Stage ONNX)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"filename\": \"test.jpg\",\n  \"image_b64\": \"data:image/jpeg;base64,<PASTE_BASE64_HERE>\"\n}"
+            },
+            "url": "{{base_url}}/api/predict-image",
+            "description": "Chạy trực tiếp Two-Stage ONNX trên 1 ảnh bất kỳ và trả về ảnh đã khoanh vùng + JSON kết quả."
+          }
+        },
+        {
+          "name": "8. Run OCR + Merge Pipeline",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/api/run-pipeline",
+            "description": "Kích hoạt chạy lại RapidOCR (Phần D) và ghép kết quả Phần B (gắn cho nút Chạy phân tích)."
+          }
+        }
+      ]
+    },
+    {
+      "name": "C. SQLite Database & ByteTrack",
+      "item": [
+        {
+          "name": "9. Database Stats",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/api/db/stats",
+            "description": "Thống kê tổng số bản ghi trong SQLite (inspections, tracked_passes, alert_logs)."
+          }
+        },
+        {
+          "name": "10. Sync SQLite from AI/OCR/ByteTrack Files",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/api/db/sync",
+            "description": "Đồng bộ Upsert dữ liệu mới nhất vào data/portguard.db."
+          }
+        },
+        {
+          "name": "11. Query Container Inspections (Filter & Search)",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/api/db/inspections?severity=CRITICAL&q=MAEU",
+              "host": ["{{base_url}}"],
+              "path": ["api", "db", "inspections"],
+              "query": [
+                { "key": "severity", "value": "CRITICAL", "disabled": true },
+                { "key": "q", "value": "MAEU", "disabled": true }
+              ]
+            },
+            "description": "Truy vấn danh sách container cho bảng Danh sách container trên App PC."
+          }
+        },
+        {
+          "name": "12. Query ByteTrack Vehicle Passes",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/api/db/passes?camera_id=cam_left&severity=CRITICAL",
+              "host": ["{{base_url}}"],
+              "path": ["api", "db", "passes"],
+              "query": [
+                { "key": "camera_id", "value": "cam_left", "disabled": true },
+                { "key": "severity", "value": "CRITICAL", "disabled": true }
+              ]
+            },
+            "description": "Truy vấn các lượt xe duy nhất do ByteTrack gom (chống đếm trùng)."
+          }
+        },
+        {
+          "name": "13. Query Audit Logs (Alerts & PDF History)",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/api/db/alerts?limit=50",
+            "description": "Lịch sử xuất PDF và gửi cảnh báo lưu trong SQLite."
+          }
+        }
+      ]
+    },
+    {
+      "name": "D. PDF Report & Automated Alerts",
+      "item": [
+        {
+          "name": "14. Download Inspection PDF (ReportLab)",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/api/report/{{container_code}}/pdf",
+            "description": "Tải file biên bản kiểm định PDF có ảnh bằng chứng 4 góc (gắn cho nút Lưu báo cáo)."
+          }
+        },
+        {
+          "name": "15. Send Telegram / Webhook Alert",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"container_code\": \"{{container_code}}\",\n  \"telegram_bot_token\": \"\",\n  \"telegram_chat_id\": \"\",\n  \"webhook_url\": \"\"\n}"
+            },
+            "url": "{{base_url}}/api/notify",
+            "description": "Gửi cảnh báo qua Telegram Bot (tự dùng .env mặc định nếu để trống) hoặc Webhook."
+          }
+        }
+      ]
+    },
+    {
+      "name": "E. Threshold Settings (App PC Ribbon)",
+      "item": [
+        {
+          "name": "16. Get Alert Thresholds & Weights",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/api/settings/thresholds",
+            "description": "Đọc ngưỡng CRITICAL/MEDIUM và trọng số hole/dent/rust hiện tại."
+          }
+        },
+        {
+          "name": "17. Update Alert Thresholds & Weights",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"hole_critical_pct\": 0.25,\n  \"critical_weighted_pct\": 5.0,\n  \"medium_weighted_pct\": 1.5,\n  \"weight_hole\": 3.0,\n  \"weight_dent\": 1.5,\n  \"weight_rust\": 1.0\n}"
+            },
+            "url": "{{base_url}}/api/settings/thresholds",
+            "description": "Cập nhật động ngưỡng cảnh báo ngay từ nút Ngưỡng cảnh báo trên App PC."
+          }
+        }
+      ]
+    }
+  ]
+}
